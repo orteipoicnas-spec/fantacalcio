@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fantacalcio AI — Suggeritore formazione</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>⚽ Fantacalcio AI</h1>
+      <p class="subtitle">Suggerisce la formazione ideale di ogni giornata analizzando rosa, indisponibili e partite.</p>
+    </header>
+
+    <section class="card">
+      <h2>1. Chiave API Mistral</h2>
+      <p class="hint">Serve per chiamare l'AI. La incolli una sola volta: resta salvata solo nel <strong>localStorage del tuo browser</strong>, non nel codice né su server terzi. Viene inviata esclusivamente a <code>api.mistral.ai</code>.</p>
+      <div class="row">
+        <input type="password" id="api-key-input" placeholder="Incolla qui la tua API key Mistral" autocomplete="off">
+        <button id="save-key-btn" type="button">Salva chiave</button>
+        <button id="clear-key-btn" type="button" class="secondary">Cancella</button>
+      </div>
+      <p id="key-status" class="status"></p>
+    </section>
+
+    <section class="card">
+      <h2>2. Dati della giornata</h2>
+      <label for="rosa">I tuoi giocatori (rosa)</label>
+      <textarea id="rosa" rows="6" placeholder="Es.&#10;Portiere: ...&#10;Difensori: ...&#10;Centrocampisti: ...&#10;Attaccanti: ..."></textarea>
+
+      <label for="indisponibili">Infortuni e indisponibili</label>
+      <textarea id="indisponibili" rows="4" placeholder="Incolla qui news, infortunati, squalificati, dubbi da gioco..."></textarea>
+
+      <label for="partite">Partite in programma</label>
+      <textarea id="partite" rows="4" placeholder="Es. SquadraA vs SquadraB, ..."></textarea>
+
+      <label for="note">Note o vincoli personali (facoltativo)</label>
+      <textarea id="note" rows="3" placeholder="Es. nonTitolare il portiere se la sua squadra gioca contro la capolista..."></textarea>
+    </section>
+
+    <button id="suggest-btn" class="primary big" type="button">✨ Suggerisci la formazione</button>
+    <p id="form-error" class="error" role="alert"></p>
+
+    <section class="card" id="result-section" hidden>
+      <h2>3. Formazione consigliata</h2>
+      <p id="loading" class="status" hidden>Analisi in corso, attendi...</p>
+      <div id="result" class="result"></div>
+    </section>
+
+    <footer>
+      <p>Pagina statica hostata su GitHub Pages. I dati che inserisci non vengono salvati da alcun server: l'unica chiamata di rete è verso l'API Mistral.</p>
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
