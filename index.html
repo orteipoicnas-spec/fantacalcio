@@ -15,7 +15,7 @@
 
     <section class="card">
       <h2>1. Connessione al server</h2>
-      <p class="hint">Le news vengono recuperate automaticamente dal server, senza che devi copiare nulla. Incolla l'URL del worker Cloudflare (voce <code>workers.dev</code> nel dashboard Cloudflare): resta salvato solo nel tuo browser. <strong>Nessuna API key in questa pagina</strong>: la chiave Mistral è un segreto sul server.</p>
+      <p class="hint">Le news vengono recuperate automaticamente dal server, senza che devi copiare nulla. Incolla l'URL del worker Cloudflare (voce <code>workers.dev</code> nel dashboard Cloudflare): resta salvato solo nel tuo browser. <strong>Nessuna API key in questa pagina</strong>: la chiave AI (Groq) è un segreto sul server.</p>
       <div class="row">
         <input type="text" id="worker-url-input" placeholder="https://fantacalcio-worker.xxxx.workers.dev" autocomplete="off">
         <button id="save-url-btn" type="button">Salva URL</button>
@@ -47,7 +47,7 @@
     </section>
 
     <footer>
-      <p>Frontend statico su GitHub Pages + backend serverless su Cloudflare Workers (piano gratuito). La API key Mistral è un segreto server-side: non tocca mai il tuo browser.</p>
+      <p>Frontend statico su GitHub Pages + backend serverless su Cloudflare Workers (piano gratuito). La API key AI (Groq) è un segreto server-side: non tocca mai il tuo browser.</p>
     </footer>
   </main>
   <script src="app.js"></script>

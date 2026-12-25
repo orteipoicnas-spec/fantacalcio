@@ -86,7 +86,8 @@ suggestBtn.addEventListener('click', async function () {
     }
     resultEl.textContent = data.suggestion || '';
     const when = data.fetchedAt ? new Date(data.fetchedAt).toLocaleString('it-IT') : '';
-    resultMeta.textContent = 'News analizzate: ' + (data.newsCount || 0) + (when ? ' · aggiornamento: ' + when : '');
+    const modelInfo = data.aiModel ? ' · modello AI: ' + data.aiModel : '';
+    resultMeta.textContent = 'News analizzate: ' + (data.newsCount || 0) + modelInfo + (when ? ' · aggiornamento: ' + when : '');
     renderSources(data.sources);
   } catch (err) {
     if (err instanceof TypeError) {

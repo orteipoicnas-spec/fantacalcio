@@ -6,6 +6,14 @@ const MAX_ITEMS_PER_FEED = 30;
 const MAX_NEWS_FOR_AI = 10;
 const NEWS_KEYWORDS = /calcio|serie ?a|fantacalcio|inter|juventus|milan|napoli|roma|lazio|atalanta|fiorentina|torino|udinese|genova|sampdoria|venezia|lecce|parma|cagliari|hellas|como|pisa|sassuolo|empoli|bologna|frosinone|infortun|squalific/i;
 
+const AI_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const MODEL_CANDIDATES = [
+  'llama-3.3-70b-versatile',
+  'qwen/qwen3-32b',
+  'llama-3.1-8b-instant',
+  'gpt-oss-20b'
+];
+
 const SYSTEM_PROMPT = `Sei un assistente esperto di fantacalcio classico. Ti fornisco:
 - la rosa dei giocatori dell'utente;
 - le partite in programma (se fornite);
@@ -97,19 +105,11 @@ async function fetchNews() {
   const relevant = all.filter(function (item) {
     return NEWS_KEYWORDS.test(item.title + ' ' + item.description);
   });
-  const selected = (relevant.length >= 5 ? relevant : all).slice(0, MAX_NEWS_FOR_AI);
-  return selected;
+  return (relevant.length >= 5 ? relevant : all).slice(0, MAX_NEWS_FOR_AI);
 }
 
-async function callMistral(env, userPrompt) {
-  const apiKey = env.MISTRAL_API_KEY;
-  if (!apiKey) {
-    const err = new Error('Chiave API Mistral non configurata: aggiungi il segreto MISTRAL_API_KEY nelle impostazioni del worker Cloudflare.');
-    err.status = 500;
-    throw err;
-  }
-  const model = env.MISTRAL_MODEL || 'mistral-small-latest';
-  const response = await fetch('https://api.mistral.ai/v1/chat/completions', {
+async function callGroqModel(apiKey, model, userPrompt) {
+  const response = await fetch(AI_API_URL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -126,18 +126,46 @@ async function callMistral(env, userPrompt) {
   });
   const data = await response.json().catch(function () { return {}; });
   if (!response.ok) {
-    const err = new Error(data.message || ('Errore API Mistral (' + response.status + ')'));
-    err.status = response.status === 429 ? 429 : 502;
+    const message = (data && data.error && data.error.message) || ('Errore API Groq (' + response.status + ')');
+    const err = new Error(message);
+    err.status = response.status;
     throw err;
   }
   const content = data && data.choices && data.choices[0] &&
     data.choices[0].message && data.choices[0].message.content;
   if (!content) {
-    const err = new Error('Risposta API Mistral vuota o in formato inatteso.');
+    const err = new Error('Risposta API Groq vuota o in formato inatteso.');
     err.status = 502;
     throw err;
   }
   return content;
+}
+
+async function callAI(env, userPrompt) {
+  const apiKey = env.GROQ_API_KEY;
+  if (!apiKey) {
+    const err = new Error('Chiave API Groq non configurata: aggiungi il segreto GROQ_API_KEY nelle impostazioni del worker Cloudflare.');
+    err.status = 500;
+    throw err;
+  }
+  const models = env.AI_MODEL ? [env.AI_MODEL] : MODEL_CANDIDATES;
+  let lastError = null;
+  for (const model of models) {
+    try {
+      const content = await callGroqModel(apiKey, model, userPrompt);
+      return { content: content, model: model };
+    } catch (err) {
+      lastError = err;
+      if (err.status === 401 || err.status === 403) throw err;
+    }
+  }
+  if (lastError) {
+    lastError.status = lastError.status === 429 ? 429 : 502;
+    throw lastError;
+  }
+  const err = new Error('Nessun modello AI disponibile.');
+  err.status = 502;
+  throw err;
 }
 
 export default {
@@ -184,9 +212,10 @@ export default {
         newsText
       ].join('\n');
 
-      const suggestion = await callMistral(env, userPrompt);
+      const ai = await callAI(env, userPrompt);
       return json({
-        suggestion: suggestion,
+        suggestion: ai.content,
+        aiModel: ai.model,
         newsCount: news.length,
         sources: news.map(function (item) {
           return { title: item.title, link: item.link, date: item.date, feed: item.feed };
