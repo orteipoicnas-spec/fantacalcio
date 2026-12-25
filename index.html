@@ -10,33 +10,29 @@
   <main class="container">
     <header>
       <h1>⚽ Fantacalcio AI</h1>
-      <p class="subtitle">Suggerisce la formazione ideale di ogni giornata analizzando rosa, indisponibili e partite.</p>
+      <p class="subtitle">Recupera automaticamente le news recenti, le analizza con l'AI e ti suggerisce la formazione migliore per la giornata.</p>
     </header>
 
     <section class="card">
-      <h2>1. Chiave API Mistral</h2>
-      <p class="hint">Serve per chiamare l'AI. La incolli una sola volta: resta salvata solo nel <strong>localStorage del tuo browser</strong>, non nel codice né su server terzi. Viene inviata esclusivamente a <code>api.mistral.ai</code>.</p>
+      <h2>1. Connessione al server</h2>
+      <p class="hint">Le news vengono recuperate automaticamente dal server, senza che devi copiare nulla. Incolla l'URL del worker Cloudflare (voce <code>workers.dev</code> nel dashboard Cloudflare): resta salvato solo nel tuo browser. <strong>Nessuna API key in questa pagina</strong>: la chiave Mistral è un segreto sul server.</p>
       <div class="row">
-        <input type="password" id="api-key-input" placeholder="Incolla qui la tua API key Mistral" autocomplete="off">
-        <button id="save-key-btn" type="button">Salva chiave</button>
-        <button id="clear-key-btn" type="button" class="secondary">Cancella</button>
+        <input type="text" id="worker-url-input" placeholder="https://fantacalcio-worker.xxxx.workers.dev" autocomplete="off">
+        <button id="save-url-btn" type="button">Salva URL</button>
       </div>
-      <p id="key-status" class="status"></p>
+      <p id="url-status" class="status"></p>
     </section>
 
     <section class="card">
-      <h2>2. Dati della giornata</h2>
+      <h2>2. I tuoi dati</h2>
       <label for="rosa">I tuoi giocatori (rosa)</label>
       <textarea id="rosa" rows="6" placeholder="Es.&#10;Portiere: ...&#10;Difensori: ...&#10;Centrocampisti: ...&#10;Attaccanti: ..."></textarea>
 
-      <label for="indisponibili">Infortuni e indisponibili</label>
-      <textarea id="indisponibili" rows="4" placeholder="Incolla qui news, infortunati, squalificati, dubbi da gioco..."></textarea>
+      <label for="partite">Partite in programma (facoltativo)</label>
+      <textarea id="partite" rows="3" placeholder="Incolla il calendario se lo hai: altrimenti l'AI si basa sulle news recuperate."></textarea>
 
-      <label for="partite">Partite in programma</label>
-      <textarea id="partite" rows="4" placeholder="Es. SquadraA vs SquadraB, ..."></textarea>
-
-      <label for="note">Note o vincoli personali (facoltativo)</label>
-      <textarea id="note" rows="3" placeholder="Es. nonTitolare il portiere se la sua squadra gioca contro la capolista..."></textarea>
+      <label for="note">Note, vincoli o info extra (facoltativo)</label>
+      <textarea id="note" rows="3" placeholder="Es. nonTitolare il portiere se la sua squadra gioca contro la capolista; statistiche o news che hai trovato tu..."></textarea>
     </section>
 
     <button id="suggest-btn" class="primary big" type="button">✨ Suggerisci la formazione</button>
@@ -44,12 +40,14 @@
 
     <section class="card" id="result-section" hidden>
       <h2>3. Formazione consigliata</h2>
-      <p id="loading" class="status" hidden>Analisi in corso, attendi...</p>
+      <p id="loading" class="status" hidden>Cerco news recenti e analizzo... attendi</p>
       <div id="result" class="result"></div>
+      <p id="result-meta" class="hint"></p>
+      <ul id="sources" class="sources"></ul>
     </section>
 
     <footer>
-      <p>Pagina statica hostata su GitHub Pages. I dati che inserisci non vengono salvati da alcun server: l'unica chiamata di rete è verso l'API Mistral.</p>
+      <p>Frontend statico su GitHub Pages + backend serverless su Cloudflare Workers (piano gratuito). La API key Mistral è un segreto server-side: non tocca mai il tuo browser.</p>
     </footer>
   </main>
   <script src="app.js"></script>
