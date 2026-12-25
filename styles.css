@@ -49,6 +49,7 @@ label {
   margin: 14px 0 6px;
 }
 
+input[type="text"],
 input[type="password"],
 textarea {
   width: 100%;
@@ -89,16 +90,6 @@ button.primary {
   color: #ffffff;
 }
 
-button.secondary {
-  background: #f0f2f5;
-}
-
-button.big {
-  width: 100%;
-  font-size: 1.05rem;
-  padding: 14px;
-}
-
 button:disabled {
   opacity: 0.6;
   cursor: wait;
@@ -126,6 +117,16 @@ button:disabled {
 
 .result:empty {
   display: none;
+}
+
+.sources {
+  font-size: 0.85rem;
+  color: #5a6b7b;
+  padding-left: 20px;
+}
+
+.sources a {
+  color: #1f6feb;
 }
 
 footer {
